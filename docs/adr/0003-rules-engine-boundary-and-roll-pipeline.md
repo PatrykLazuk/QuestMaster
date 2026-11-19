@@ -118,3 +118,7 @@ Each task starts without the discussion that led to it, so decisions that settle
 - **Form of the rejection (Decision 3).** `Resolve` throws: `ArgumentException` for the wrong number of faces and `ArgumentOutOfRangeException` for a face outside the die's range. In M0 faces come only from the server dice roller, so an invalid face is a bug, as in `AbilityScore`. Revisit together with ADR-0007 when manual dice (M2) bring faces typed in by a player.
 - **Dice source in the result (Decision 2)** is not added yet: with server dice only it would have a single value. It comes with the roll record in #24 or with manual dice in M2, whichever is first.
 - **Server dice roller (Decision 7).** #9 adds only the concrete production class `DiceRoller` in `QuestMaster.Server/Rolls`. The interface and the deterministic implementation move to issue #24, where integration tests first use them. In #9 nothing would use the interface, which is the speculative abstraction ADR-0014 rules out.
+
+### Issue #13 (2026-11-19)
+
+- **Form of the rejection for manual dice (Decision 3), for M2.** [ADR-0007](0007-command-processing-and-concurrency.md), Decision 6 settles it: dice values typed in by a player are input, so the handler validates them and rejects the command with a reason code before it calls `Resolve`. `Resolve` keeps throwing, as a guard against bugs.
