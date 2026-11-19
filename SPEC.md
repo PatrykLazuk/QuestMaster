@@ -493,7 +493,7 @@ Ready-made items. Each one is pure data with an SRD page, built from the effect 
 1. The connection state is always visible: **Live** (no banner), **Reconnecting…** (amber banner), **Offline: read-only, last updated hh:mm** (grey banner).
 2. When the device isn't Live, every action is disabled with the reason shown. Nothing is queued.
 3. The client reconnects automatically with backoff and jitter (immediately, then after 2 s, 5 s, 10 s, then every 15 s). It also reconnects right away when the page becomes visible again or the network returns.
-4. On every connect or reconnect, on app resume, and every 60 s while Live, the client asks for events after its last seq. The server returns the visible ones in order (up to 500), or "snapshot required", in which case the client loads a fresh snapshot (§10, S-9 and S-10).
+4. On every connect or reconnect, on app resume, and every 60 s while Live, the client asks for events after its last confirmed seq (S-9). The server returns the visible ones in order (up to 500), or "snapshot required", in which case the client loads a fresh snapshot (§10, S-9 and S-10).
 5. After catch-up the client shows exactly the server's state. An E2E test takes one player offline for 10 minutes while 20 actions happen, then compares that player's sheet and feed with a freshly loaded client's.
 6. After a server restart, all clients reconnect and catch up, and no acknowledged command is lost.
 
@@ -804,9 +804,9 @@ Order matters. Every step writes breakdown lines.
 | S-4 | The result (state change, roll, log entry, events) is **stored in one transaction before the acknowledgement**. |
 | S-5 | Each stored event gets the campaign's **next seq inside that same transaction, under the campaign lock**, so seq order equals commit order. Otherwise catch-up could skip an event that commits late. |
 | S-6 | **Idempotency:** commandIds are stored; a repeat returns the stored outcome (the same roll), with no new event. |
-| S-7 | **Fan-out after commit**, only to permitted users: public events → the campaign group; GM-only rolls → the GM and the roller; the full computed sheet → owner and GM; the party summary → the other players (if Party view is on). |
+| S-7 | **Fan-out after commit**, only to permitted users: public events → everyone in the campaign; GM-only rolls → the GM and the roller; the full computed sheet → owner and GM; the party summary → the other players (if Party view is on). |
 | S-8 | **Clients:** order the feed by seq; ignore character snapshots whose `version` is older than the one they hold (robust to reordering). Seq gaps are normal, because filtering hides other people's GM-only events, so clients don't treat them as errors. |
-| S-9 | **Catch-up:** on connect, reconnect, app resume, and every 60 s while Live, the client asks for events after its last seq. The server returns the visible ones (max 500) or `snapshotRequired`. |
+| S-9 | **Catch-up:** on connect, reconnect, app resume, and every 60 s while Live, the client asks for events after its last confirmed seq: the `upTo` of its last catch-up or the seq of its last snapshot, never the seq of a pushed event, because a push can be lost or arrive out of order (ADR-0006). The server returns the visible ones (max 500) with `upTo`, or `snapshotRequired`. |
 | S-10 | **Snapshot:** one call returns the current visible state plus the current seq. Used on first load, after `snapshotRequired`, and after sign-in. |
 | S-11 | **Connection state machine:** Live ⇄ Reconnecting → Offline. Actions only in Live. |
 | S-12 | No in-memory state is needed for correctness. Presence is best effort. |
@@ -817,7 +817,7 @@ Order matters. Every step writes breakdown lines.
 
 | Group | Commands |
 |---|---|
-| Campaign | create, rename, settings.update, invite.regenerate, member.remove, member.leave |
+| Campaign | create, rename, settings.update, invite.regenerate, member.join, member.remove, member.leave |
 | Character inputs | create, setName, setClassLevels, setBaseScore, setSkillProficiency, setBaseSpeed, item.add / remove / equip / unequip / attune / unattune, customEntry.upsert / delete / toggle, adjustment.upsert / delete, override.set / clear, archive, delete |
 | Rolls | roll.d20 (kind: check, save, skill, initiative, attack, spellAttack, deathSave; ability; mode; grip; visibility; confirmed situational sources; optional manual dice), roll.damage (linked attack, critical, grip, optional manual total), roll.hitDie (die, optional manual value) |
 | Table actions | damage(amount, critical), heal(amount), gainTempHp(amount), condition.set / clear, exhaustion.change(±1), inspiration.grant / remove / gain / spend, markStable, revive(hp), longRest(characterIds), undo(commandId) |
