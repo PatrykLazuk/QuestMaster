@@ -153,3 +153,11 @@ Each task starts without the discussion that led to it, so decisions that settle
 - **Cost.** One job may write to the repository. It runs no .NET tooling, changes only lock files that already exist and cannot push to `main` (ruleset). It needs no extra token, but GitHub holds back the checks of its commit until someone clicks "Approve workflows to run" on the PR.
 - **Exit.** Delete the workflow when the Dependabot bug is fixed. #37 stays open until then.
 - **Vulnerabilities.** Dependabot alerts and security updates are on since 2026-12-23. For NuGet they also need the repository setting "Automatic dependency submission": without it GitHub reads no versions from `Directory.Packages.props`. Independently of that, a restore fails on a package with a known vulnerability, transitive ones included (NuGet audit, warnings as errors).
+
+### Aspire 17 (2026-12-23, no issue)
+
+- **Why now.** Only the newest Aspire release gets fixes, and support for 13.6 ended on 2026-11-18 ([support policy](https://aspire.dev/support/), checked on 2026-12-23). The AppHost starts one project today, so the move is small.
+- **AppHost project.** `Aspire.AppHost.Sdk` is obsolete in Aspire 17. The AppHost uses `Microsoft.NET.Sdk` with the packages `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet`. Their versions are in `Directory.Packages.props`, where Dependabot updates them; it never proposed an update for the version in the `Sdk` attribute.
+- **Reference to the server (Decision 2).** The AppHost starts `Server` by the path of its project file (`AddDotnetProject`) instead of a project reference. The compiler no longer checks that link: a wrong path shows up only when the app starts.
+- **YamlDotNet** stays a direct reference, because Aspire 17.0.2 still brings in the vulnerable 18.1.0.
+- **Not available yet:** `aspire run --watch` for projects added with `AddDotnetProject`.
