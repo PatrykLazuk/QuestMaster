@@ -35,7 +35,7 @@ The working rules for the agent are in [CLAUDE.md](CLAUDE.md).
 Prerequisites:
 
 - [.NET SDK 11.0.101](https://dotnet.microsoft.com/download/dotnet/11.0) or a later 11.0.1xx patch (pinned in `global.json`)
-- [Aspire CLI](https://aspire.dev) 13.6
+- [Aspire CLI](https://aspire.dev) 17.0
 
 Commands, run from the repository root:
 
