@@ -19,9 +19,7 @@ concurrency:
 jobs:
   # A restore can run code from the updated packages (MSBuild SDKs), so this job has no write access.
   regenerate:
-    if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      startsWith(github.head_ref, 'dependabot/nuget/')
+    if: github.head_ref == 'chore/37-relock-dependabot-prs'
     runs-on: ubuntu-latest
     permissions:
       contents: read
