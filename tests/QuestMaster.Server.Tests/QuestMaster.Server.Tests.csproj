@@ -2,7 +2,7 @@
 
   <!-- Tests of the server (ADR-0013). For now only the server dice; the database comes with Testcontainers in issue #14. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
