@@ -15,7 +15,7 @@ It is also my portfolio project and my practice in leading an AI coding agent: t
 Early stage. Decisions live in `docs/adr/`. If a command or folder below doesn't exist yet,
 ask me instead of inventing one.
 
-## Stack (proposed, confirm in ADR-0001)
+## Stack (ADR-0001)
 
 - .NET 11, ASP.NET Core, SignalR, EF Core + PostgreSQL, Aspire for local orchestration
 - Tests: xUnit, Testcontainers (integration), Playwright (E2E)
@@ -42,7 +42,7 @@ ask me instead of inventing one.
 
 - When I ask a question in Polish, always respond in Polish; otherwise default to English.
 - Always explain topics in plain, easy-to-understand language first, including the important and complicated ones.
-- IMPORTANT: I am the tech lead. I decide architecture, patterns and scope, and I tell you concretely what to implement.
+- I am the tech lead. I decide architecture, patterns and scope, and I tell you concretely what to implement.
   You implement it, the domain included, and I review the result.
 - If a task lacks scope or acceptance criteria, ask or propose them instead of guessing.
 - For non-trivial changes, propose a plan first and wait for my approval.
@@ -54,14 +54,14 @@ ask me instead of inventing one.
 ## Testing rules
 
 - Red/green TDD for domain code: write the test, confirm it fails, then implement.
-- IMPORTANT: Never weaken, skip or delete a test, or change an expected value, to make it pass.
+- Never weaken, skip or delete a test, or change an expected value, to make it pass.
   If you believe a test is wrong, stop and explain why.
 - Never hard-code values just to satisfy tests.
 - When you claim something works, show the command you ran and its result summary.
 
 ## Code style
 
-- IMPORTANT: Readability for the next human reader beats clever tricks, shortcuts and speculative generalization
+- Readability for the next human reader beats clever tricks, shortcuts and speculative generalization
   (`docs/adr/0014-code-readability-over-cleverness.md`). Write explicit code, add an interface, base class or option only
   at the second real use, use a pattern only for a problem you can name, keep every flow traceable with Go to Definition,
   and let comments explain why, not what.
