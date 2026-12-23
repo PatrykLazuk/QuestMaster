@@ -152,7 +152,7 @@ Each task starts without the discussion that led to it, so decisions that settle
 - **Why not by hand.** It was done once (#36). After that all 11 CI runs of Dependabot NuGet PRs failed (2026-11-06 to 2026-12-18) and none of those PRs was merged.
 - **Cost.** One job may write to the repository. It runs no .NET tooling, changes only lock files that already exist and cannot push to `main` (ruleset). It needs no extra token, but GitHub holds back the checks of its commit until someone clicks "Approve workflows to run" on the PR.
 - **Exit.** Delete the workflow when the Dependabot bug is fixed. #37 stays open until then.
-- **Vulnerabilities.** Dependabot alerts and security updates are on since 2026-12-23. For NuGet they also need the repository setting "Automatic dependency submission": without it GitHub reads no versions from `Directory.Packages.props`. Independently of that, a restore fails on a package with a known vulnerability, transitive ones included (NuGet audit, warnings as errors).
+- **Vulnerabilities.** The repository settings "Dependabot alerts", "Dependabot security updates" and "Automatic dependency submission" are on since 2026-12-23. The last one is needed for NuGet: GitHub reads no versions from `Directory.Packages.props`, so after a push to `main` it restores the projects with the SDK from `global.json` and records the resolved versions. Independently of that, a restore fails on a package with a known vulnerability, transitive ones included (NuGet audit, warnings as errors).
 
 ### Aspire 17 (2026-12-23, no issue)
 
