@@ -34,7 +34,7 @@ The working rules for the agent are in [CLAUDE.md](CLAUDE.md).
 
 Prerequisites:
 
-- [.NET SDK 10.0.403](https://dotnet.microsoft.com/download/dotnet/10.0) or a later 10.0.4xx patch (pinned in `global.json`)
+- [.NET SDK 11.0.101](https://dotnet.microsoft.com/download/dotnet/11.0) or a later 11.0.1xx patch (pinned in `global.json`)
 - [Aspire CLI](https://aspire.dev) 13.6
 
 Commands, run from the repository root:
@@ -51,7 +51,7 @@ The API answers its health check at http://localhost:5118/health.
 
 ## Tech stack (planned)
 
-.NET 10 · ASP.NET Core · SignalR · EF Core + PostgreSQL · Aspire · Angular (PWA) · xUnit · Testcontainers · Playwright · GitHub Actions
+.NET 11 · ASP.NET Core · SignalR · EF Core + PostgreSQL · Aspire · Angular (PWA) · xUnit · Testcontainers · Playwright · GitHub Actions
 
 ## License
 

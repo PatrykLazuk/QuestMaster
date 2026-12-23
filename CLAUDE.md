@@ -17,7 +17,7 @@ ask me instead of inventing one.
 
 ## Stack (proposed, confirm in ADR-0001)
 
-- .NET 10, ASP.NET Core, SignalR, EF Core + PostgreSQL, Aspire for local orchestration
+- .NET 11, ASP.NET Core, SignalR, EF Core + PostgreSQL, Aspire for local orchestration
 - Tests: xUnit, Testcontainers (integration), Playwright (E2E)
 - Frontend: Angular, shipped as a PWA
 - CI: GitHub Actions

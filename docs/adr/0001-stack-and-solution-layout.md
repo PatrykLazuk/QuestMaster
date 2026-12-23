@@ -133,3 +133,13 @@ Case that motivated this policy: FluentAssertions 8 and later is free for open-s
 - Issue #5 creates the solution and the first architecture test.
 - Issue #6 sets up CI and checks the Dependabot and lock-file question.
 - Issue #5 compares architecture-test libraries.
+
+## Decisions made during implementation
+
+Each task starts without the discussion that led to it, so decisions that settle, defer or change a point of this ADR are recorded here.
+
+### Move to .NET 11 (2026-12-23, no issue)
+
+- **Runtime (Decision 1).** C# on .NET 11 instead of .NET 10. Both versions are supported until 2028-11-14 (checked on 2026-12-23 in Microsoft's [release data](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json)), and the development machine now has only the .NET 11 SDK.
+- **SDK pin (Decision 3).** `global.json` pins 11.0.101, still with `rollForward: latestPatch`.
+- **Packages.** They keep their versions, except for two security patches without which the restore fails: Aspire 13.6.5 (CVE-2026-120006) and YamlDotNet 18.1.2 (GHSA-r5w3-c3gf-w53h). YamlDotNet is a direct reference of the AppHost only until Aspire depends on a fixed version.
