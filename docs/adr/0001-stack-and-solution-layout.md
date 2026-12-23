@@ -143,3 +143,13 @@ Each task starts without the discussion that led to it, so decisions that settle
 - **Runtime (Decision 1).** C# on .NET 11 instead of .NET 10. Both versions are supported until 2028-11-14 (checked on 2026-12-23 in Microsoft's [release data](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json)), and the development machine now has only the .NET 11 SDK.
 - **SDK pin (Decision 3).** `global.json` pins 11.0.101, still with `rollForward: latestPatch`.
 - **Packages.** They keep their versions, except for two security patches without which the restore fails: Aspire 13.6.5 (CVE-2026-120006) and YamlDotNet 18.1.2 (GHSA-r5w3-c3gf-w53h). YamlDotNet is a direct reference of the AppHost only until Aspire depends on a fixed version.
+
+### Dependabot and lock files (2026-12-23, #37)
+
+- **Finding (Decision 3).** Dependabot does not refresh every lock file. Projects that get a package through another project (`Server`, `Server.Tests`, `AppHost`) keep a stale one, so the locked restore in CI fails with `NU1004`. It is a known bug, still open on 2026-12-23: [dependabot/dependabot-core#13950](https://github.com/dependabot/dependabot-core/issues/13950).
+- **Decision.** CI keeps `--locked-mode`. The workflow `dependabot-lock-files.yml` regenerates the lock files and commits them to the Dependabot branch. This replaces two earlier choices: dropping `--locked-mode` (Decision 3) and fixing every PR by hand (#37).
+- **Why not drop `--locked-mode`.** The updates would pass, but CI would install versions that nobody reviewed in the PR, and the lock files on `main` would go stale.
+- **Why not by hand.** It was done once (#36). After that all 11 CI runs of Dependabot NuGet PRs failed (2026-11-06 to 2026-12-18) and none of those PRs was merged.
+- **Cost.** One job may write to the repository. It runs no .NET tooling, changes only lock files that already exist and cannot push to `main` (ruleset). It needs no extra token, but GitHub holds back the checks of its commit until someone clicks "Approve workflows to run" on the PR.
+- **Exit.** Delete the workflow when the Dependabot bug is fixed. #37 stays open until then.
+- **Vulnerabilities.** Dependabot alerts and security updates are on since 2026-12-23. For NuGet they also need the repository setting "Automatic dependency submission": without it GitHub reads no versions from `Directory.Packages.props`. Independently of that, a restore fails on a package with a known vulnerability, transitive ones included (NuGet audit, warnings as errors).
