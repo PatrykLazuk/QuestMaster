@@ -1,0 +1,90 @@
+name: Dependabot lock files
+
+# Dependabot leaves packages.lock.json stale in projects that get a package through another project,
+# so the locked restore in CI fails with NU1004 (dependabot/dependabot-core#13950, ADR-0001).
+# This workflow regenerates the lock files and commits them to the Dependabot branch.
+# GitHub holds back the checks of that commit until someone clicks "Approve workflows to run" on the PR.
+# Delete this file when the Dependabot bug is fixed (#37).
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+# A newer commit on the PR makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A restore can run code from the updated packages (MSBuild SDKs), so this job has no write access.
+  regenerate:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/nuget/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the Dependabot commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Regenerate lock files
+        run: dotnet restore --force-evaluate
+
+      - name: Upload lock files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lock-files
+          path: '**/packages.lock.json'
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job with write access: it runs no .NET tooling and changes only lock files that already exist.
+  commit:
+    needs: regenerate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Credentials are kept, unlike in the other jobs, because this job pushes.
+      - name: Check out the Dependabot commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Download lock files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lock-files
+          path: ${{ runner.temp }}/lock-files
+
+      - name: Commit the changed lock files
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          git ls-files '*packages.lock.json' | while read -r lock_file; do
+            cp "$RUNNER_TEMP/lock-files/$lock_file" "$lock_file"
+          done
+
+          if git diff --quiet; then
+            echo "All lock files are up to date."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # "[dependabot skip]" lets Dependabot rebase the PR later and overwrite this commit.
+          git commit --all \
+            --message 'chore(deps): update lock files of transitively affected projects' \
+            --message '[dependabot skip]'
+          # The push is rejected if the branch has moved on; the newer commit has its own run.
+          git push origin "HEAD:$HEAD_BRANCH"
